@@ -1,0 +1,1227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Lumina Studio — Photography</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --black: #0e0e0e;
+    --cream: #f5f0e8;
+    --warm: #c9a96e;
+    --warm-light: #e8d9bf;
+    --white: #fdfaf5;
+    --gray: #6b6460;
+    --light-gray: #e2ddd6;
+    --serif: 'Cormorant Garamond', Georgia, serif;
+    --sans: 'DM Sans', sans-serif;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: var(--sans);
+    font-weight: 300;
+    overflow-x: hidden;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 28px 60px;
+    background: linear-gradient(to bottom, rgba(14,14,14,0.95), transparent);
+    transition: background 0.4s;
+  }
+  nav.scrolled { background: rgba(14,14,14,0.97); }
+
+  .nav-logo {
+    font-family: var(--serif);
+    font-size: 22px;
+    font-weight: 300;
+    letter-spacing: 0.08em;
+    color: var(--white);
+    text-decoration: none;
+  }
+  .nav-logo span { color: var(--warm); font-style: italic; }
+
+  .nav-links { display: flex; gap: 40px; list-style: none; }
+  .nav-links a {
+    color: rgba(253,250,245,0.7);
+    text-decoration: none;
+    font-size: 13px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    transition: color 0.3s;
+  }
+  .nav-links a:hover { color: var(--warm); }
+
+  .nav-cta {
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--warm) !important;
+    border: 1px solid var(--warm);
+    padding: 10px 24px;
+    border-radius: 2px;
+    transition: background 0.3s, color 0.3s !important;
+  }
+  .nav-cta:hover { background: var(--warm) !important; color: var(--black) !important; }
+
+  /* ── HERO ── */
+  #hero {
+    position: relative;
+    height: 100vh;
+    display: flex; flex-direction: column;
+    justify-content: flex-end;
+    padding: 0 60px 80px;
+    overflow: hidden;
+  }
+
+  .hero-bg {
+    position: absolute; inset: 0;
+    background:
+      linear-gradient(to bottom, rgba(14,14,14,0.3) 0%, rgba(14,14,14,0.1) 40%, rgba(14,14,14,0.7) 80%, rgba(14,14,14,1) 100%),
+      linear-gradient(135deg, #1a1510 0%, #2d2218 30%, #1a1510 60%, #0e0e0e 100%);
+  }
+
+  /* Decorative light leak */
+  .hero-bg::after {
+    content: '';
+    position: absolute;
+    top: 0; right: 0;
+    width: 55%; height: 75%;
+    background: radial-gradient(ellipse at 70% 30%, rgba(201,169,110,0.12) 0%, transparent 65%);
+  }
+
+  /* Simulated photo grid in hero */
+  .hero-photos {
+    position: absolute;
+    top: 0; right: 0;
+    width: 52%; height: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr 1fr;
+    gap: 4px;
+    opacity: 0.65;
+  }
+  .hero-photos .ph {
+    background: linear-gradient(135deg, #2a1f14, #1a1510);
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-photos .ph::before {
+    content: '';
+    position: absolute; inset: 0;
+  }
+  .hero-photos .ph:nth-child(1)::before { background: linear-gradient(160deg, #3d2b1a 0%, #1e1510 100%); }
+  .hero-photos .ph:nth-child(2)::before { background: linear-gradient(200deg, #2a2018 0%, #151210 100%); }
+  .hero-photos .ph:nth-child(3)::before { background: linear-gradient(120deg, #1e1a14 0%, #2d2318 100%); }
+  .hero-photos .ph:nth-child(4)::before { background: linear-gradient(170deg, #2a1e14 0%, #181310 100%); }
+  .hero-photos .ph:nth-child(5)::before { background: linear-gradient(140deg, #221a14 0%, #1a1410 100%); }
+  .hero-photos .ph:nth-child(6)::before { background: linear-gradient(190deg, #1e1812 0%, #2a2018 100%); }
+  .hero-photos .ph:nth-child(1) { grid-row: span 2; }
+  .hero-photos .ph:nth-child(4) { grid-row: span 2; }
+
+  /* Texture overlay on photos */
+  .hero-photos .ph::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.06'/%3E%3C/svg%3E");
+    opacity: 0.4;
+  }
+
+  /* Camera icon placeholders */
+  .ph-label {
+    position: absolute;
+    bottom: 12px; left: 12px;
+    font-family: var(--serif);
+    font-size: 11px;
+    font-style: italic;
+    color: rgba(201,169,110,0.5);
+    letter-spacing: 0.1em;
+  }
+
+  .hero-tag {
+    font-size: 11px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--warm);
+    margin-bottom: 20px;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.3s forwards;
+  }
+
+  .hero-title {
+    font-family: var(--serif);
+    font-size: clamp(52px, 8vw, 100px);
+    font-weight: 300;
+    line-height: 0.95;
+    letter-spacing: -0.01em;
+    max-width: 640px;
+    opacity: 0;
+    animation: fadeUp 0.9s 0.5s forwards;
+  }
+  .hero-title em { font-style: italic; color: var(--warm); }
+
+  .hero-sub {
+    margin-top: 28px;
+    font-size: 15px;
+    color: rgba(253,250,245,0.55);
+    max-width: 400px;
+    line-height: 1.7;
+    opacity: 0;
+    animation: fadeUp 0.9s 0.7s forwards;
+  }
+
+  .hero-actions {
+    display: flex; align-items: center; gap: 32px;
+    margin-top: 44px;
+    opacity: 0;
+    animation: fadeUp 0.9s 0.9s forwards;
+  }
+
+  .btn-primary {
+    display: inline-block;
+    background: var(--warm);
+    color: var(--black);
+    font-family: var(--sans);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    text-decoration: none;
+    padding: 16px 40px;
+    border-radius: 2px;
+    transition: background 0.3s, transform 0.2s;
+  }
+  .btn-primary:hover { background: var(--warm-light); transform: translateY(-1px); }
+
+  .btn-ghost {
+    display: inline-flex; align-items: center; gap: 10px;
+    color: rgba(253,250,245,0.65);
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    text-decoration: none;
+    transition: color 0.3s;
+  }
+  .btn-ghost:hover { color: var(--white); }
+  .btn-ghost::after { content: '→'; transition: transform 0.3s; }
+  .btn-ghost:hover::after { transform: translateX(4px); }
+
+  .hero-scroll {
+    position: absolute;
+    bottom: 80px; right: 60px;
+    writing-mode: vertical-rl;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: rgba(253,250,245,0.3);
+    display: flex; align-items: center; gap: 12px;
+  }
+  .hero-scroll::before {
+    content: '';
+    width: 1px; height: 50px;
+    background: rgba(253,250,245,0.2);
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── SECTION BASE ── */
+  section { padding: 120px 60px; }
+
+  .section-tag {
+    font-size: 10px;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--warm);
+    margin-bottom: 18px;
+  }
+
+  .section-title {
+    font-family: var(--serif);
+    font-size: clamp(36px, 5vw, 56px);
+    font-weight: 300;
+    line-height: 1.1;
+  }
+  .section-title em { font-style: italic; color: var(--warm); }
+
+  /* ── STATS STRIP ── */
+  #stats {
+    padding: 60px;
+    border-top: 1px solid rgba(253,250,245,0.08);
+    border-bottom: 1px solid rgba(253,250,245,0.08);
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 40px;
+    text-align: center;
+  }
+  .stat-num {
+    font-family: var(--serif);
+    font-size: 52px;
+    font-weight: 300;
+    color: var(--warm);
+    line-height: 1;
+  }
+  .stat-label {
+    margin-top: 8px;
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: rgba(253,250,245,0.45);
+  }
+
+  /* ── SERVICES ── */
+  #services { background: var(--black); }
+
+  .services-header {
+    display: flex; justify-content: space-between; align-items: flex-end;
+    margin-bottom: 70px;
+  }
+
+  .services-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+  }
+
+  .service-card {
+    position: relative;
+    padding: 48px 40px;
+    background: #141414;
+    border: 1px solid rgba(253,250,245,0.06);
+    cursor: pointer;
+    overflow: hidden;
+    transition: border-color 0.4s;
+  }
+  .service-card::before {
+    content: '';
+    position: absolute; bottom: 0; left: 0;
+    width: 100%; height: 2px;
+    background: var(--warm);
+    transform: scaleX(0); transform-origin: left;
+    transition: transform 0.4s;
+  }
+  .service-card:hover { border-color: rgba(201,169,110,0.25); }
+  .service-card:hover::before { transform: scaleX(1); }
+
+  .service-num {
+    font-family: var(--serif);
+    font-size: 13px;
+    color: rgba(201,169,110,0.4);
+    letter-spacing: 0.12em;
+    margin-bottom: 28px;
+  }
+
+  .service-icon {
+    width: 44px; height: 44px;
+    margin-bottom: 24px;
+    opacity: 0.7;
+  }
+
+  .service-name {
+    font-family: var(--serif);
+    font-size: 26px;
+    font-weight: 300;
+    margin-bottom: 16px;
+    transition: color 0.3s;
+  }
+  .service-card:hover .service-name { color: var(--warm); }
+
+  .service-desc {
+    font-size: 13px;
+    color: rgba(253,250,245,0.45);
+    line-height: 1.8;
+    margin-bottom: 28px;
+  }
+
+  .service-price {
+    font-family: var(--serif);
+    font-size: 18px;
+    color: var(--warm);
+    font-style: italic;
+  }
+
+  /* ── ABOUT ── */
+  #about {
+    background: var(--cream);
+    color: var(--black);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 100px;
+    align-items: center;
+  }
+
+  .about-photo {
+    position: relative;
+    height: 580px;
+  }
+
+  .about-photo-main {
+    position: absolute;
+    top: 0; left: 0;
+    width: 82%; height: 88%;
+    background: linear-gradient(145deg, #2a2018, #1a1510);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .about-photo-main::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(160deg, rgba(201,169,110,0.08) 0%, transparent 60%);
+  }
+
+  .about-photo-accent {
+    position: absolute;
+    bottom: 0; right: 0;
+    width: 52%; height: 42%;
+    background: var(--warm);
+    border-radius: 2px;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  .about-photo-accent-inner {
+    font-family: var(--serif);
+    font-size: 15px;
+    font-style: italic;
+    color: var(--black);
+    text-align: center;
+    line-height: 1.5;
+  }
+
+  .about-photo-accent-inner strong {
+    display: block;
+    font-family: var(--serif);
+    font-size: 42px;
+    font-weight: 300;
+    font-style: normal;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+
+  .about-content .section-tag { color: #8a6f4a; }
+
+  .about-content .section-title { color: var(--black); }
+
+  .about-body {
+    margin-top: 28px;
+    font-size: 15px;
+    color: #5a4f45;
+    line-height: 1.85;
+  }
+
+  .about-body p + p { margin-top: 18px; }
+
+  .about-signature {
+    margin-top: 40px;
+    display: flex; align-items: center; gap: 20px;
+  }
+
+  .about-avatar {
+    width: 56px; height: 56px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #2a1e14, #3d2b1a);
+    flex-shrink: 0;
+  }
+
+  .about-sig-name {
+    font-family: var(--serif);
+    font-size: 20px;
+    font-style: italic;
+    color: var(--black);
+    display: block;
+  }
+  .about-sig-role {
+    font-size: 12px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: #8a6f4a;
+    display: block;
+    margin-top: 4px;
+  }
+
+  /* ── GALLERY ── */
+  #gallery { background: #0a0a0a; }
+
+  .gallery-header {
+    display: flex; justify-content: space-between; align-items: flex-end;
+    margin-bottom: 50px;
+  }
+
+  .gallery-filter {
+    display: flex; gap: 6px;
+  }
+
+  .filter-btn {
+    background: none;
+    border: 1px solid rgba(253,250,245,0.12);
+    color: rgba(253,250,245,0.45);
+    font-family: var(--sans);
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    padding: 8px 20px;
+    border-radius: 2px;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+  .filter-btn.active, .filter-btn:hover {
+    border-color: var(--warm);
+    color: var(--warm);
+    background: rgba(201,169,110,0.05);
+  }
+
+  .gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    grid-template-rows: repeat(3, 200px);
+    gap: 6px;
+  }
+
+  .gallery-item {
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    border-radius: 2px;
+  }
+
+  .gallery-item:nth-child(1) { grid-column: span 5; grid-row: span 2; }
+  .gallery-item:nth-child(2) { grid-column: span 4; }
+  .gallery-item:nth-child(3) { grid-column: span 3; }
+  .gallery-item:nth-child(4) { grid-column: span 4; }
+  .gallery-item:nth-child(5) { grid-column: span 3; }
+  .gallery-item:nth-child(6) { grid-column: span 5; }
+  .gallery-item:nth-child(7) { grid-column: span 4; }
+  .gallery-item:nth-child(8) { grid-column: span 3; }
+
+  .gallery-photo {
+    width: 100%; height: 100%;
+    transition: transform 0.6s ease;
+  }
+  .gallery-item:hover .gallery-photo { transform: scale(1.05); }
+
+  .gallery-photo-1 { background: linear-gradient(160deg, #2d1f14 0%, #1a1210 100%); }
+  .gallery-photo-2 { background: linear-gradient(200deg, #1e1814 0%, #2a2018 100%); }
+  .gallery-photo-3 { background: linear-gradient(140deg, #251b12 0%, #181210 100%); }
+  .gallery-photo-4 { background: linear-gradient(170deg, #2a2018 0%, #1a1510 100%); }
+  .gallery-photo-5 { background: linear-gradient(120deg, #1e1612 0%, #2d2218 100%); }
+  .gallery-photo-6 { background: linear-gradient(190deg, #22180e 0%, #1a1410 100%); }
+  .gallery-photo-7 { background: linear-gradient(150deg, #2a1e14 0%, #181210 100%); }
+  .gallery-photo-8 { background: linear-gradient(175deg, #1e1814 0%, #251b12 100%); }
+
+  .gallery-overlay {
+    position: absolute; inset: 0;
+    background: rgba(14,14,14,0);
+    display: flex; flex-direction: column;
+    justify-content: flex-end;
+    padding: 24px;
+    transition: background 0.4s;
+  }
+  .gallery-item:hover .gallery-overlay { background: rgba(14,14,14,0.55); }
+
+  .gallery-label {
+    font-family: var(--serif);
+    font-size: 15px;
+    font-style: italic;
+    color: var(--white);
+    opacity: 0;
+    transform: translateY(8px);
+    transition: all 0.4s;
+  }
+  .gallery-item:hover .gallery-label { opacity: 1; transform: translateY(0); }
+
+  /* Gallery texture dots */
+  .gallery-photo::after {
+    content: '';
+    position: absolute; inset: 0;
+    opacity: 0.03;
+    background-image: radial-gradient(circle, rgba(201,169,110,0.8) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+
+  /* ── TESTIMONIALS ── */
+  #testimonials {
+    background: var(--black);
+    text-align: center;
+    padding: 120px 120px;
+  }
+
+  .testimonials-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 30px;
+    margin-top: 60px;
+  }
+
+  .testimonial-card {
+    background: #111;
+    border: 1px solid rgba(253,250,245,0.07);
+    padding: 40px 36px;
+    border-radius: 2px;
+    text-align: left;
+    transition: border-color 0.3s;
+  }
+  .testimonial-card:hover { border-color: rgba(201,169,110,0.2); }
+
+  .testimonial-stars {
+    display: flex; gap: 4px; margin-bottom: 20px;
+  }
+  .star {
+    width: 12px; height: 12px;
+    background: var(--warm);
+    clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+  }
+
+  .testimonial-text {
+    font-family: var(--serif);
+    font-size: 17px;
+    font-style: italic;
+    line-height: 1.75;
+    color: rgba(253,250,245,0.8);
+    margin-bottom: 28px;
+  }
+
+  .testimonial-author {
+    display: flex; align-items: center; gap: 14px;
+  }
+
+  .t-avatar {
+    width: 42px; height: 42px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #2a1e14, #3d2b1a);
+    flex-shrink: 0;
+  }
+
+  .t-name {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--white);
+    display: block;
+  }
+  .t-meta {
+    font-size: 11px;
+    color: rgba(253,250,245,0.35);
+    letter-spacing: 0.1em;
+    display: block;
+    margin-top: 2px;
+  }
+
+  /* ── CONTACT ── */
+  #contact {
+    background: var(--cream);
+    color: var(--black);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 100px;
+    align-items: start;
+  }
+
+  #contact .section-tag { color: #8a6f4a; }
+  #contact .section-title { color: var(--black); }
+
+  .contact-info { padding-top: 10px; }
+
+  .contact-body {
+    margin-top: 24px;
+    font-size: 15px;
+    color: #5a4f45;
+    line-height: 1.8;
+  }
+
+  .contact-details { margin-top: 48px; display: flex; flex-direction: column; gap: 20px; }
+
+  .contact-item { display: flex; gap: 16px; align-items: flex-start; }
+
+  .contact-icon {
+    width: 38px; height: 38px;
+    background: rgba(201,169,110,0.15);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    font-size: 15px;
+  }
+
+  .contact-item-label {
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: #8a6f4a;
+    display: block;
+    margin-bottom: 3px;
+  }
+  .contact-item-value {
+    font-size: 14px;
+    color: var(--black);
+  }
+
+  /* FORM */
+  .contact-form { display: flex; flex-direction: column; gap: 18px; }
+
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+
+  .form-group { display: flex; flex-direction: column; gap: 8px; }
+
+  .form-group label {
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: #8a6f4a;
+  }
+
+  .form-group input,
+  .form-group select,
+  .form-group textarea {
+    background: white;
+    border: 1px solid #d5cfc5;
+    color: var(--black);
+    font-family: var(--sans);
+    font-size: 14px;
+    padding: 14px 18px;
+    border-radius: 2px;
+    outline: none;
+    transition: border-color 0.3s;
+  }
+  .form-group input:focus,
+  .form-group select:focus,
+  .form-group textarea:focus { border-color: #c9a96e; }
+
+  .form-group textarea { min-height: 120px; resize: vertical; }
+
+  .form-submit {
+    background: var(--black);
+    color: var(--white);
+    border: none;
+    font-family: var(--sans);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    padding: 18px 40px;
+    border-radius: 2px;
+    cursor: pointer;
+    align-self: flex-start;
+    transition: background 0.3s, transform 0.2s;
+  }
+  .form-submit:hover { background: #8a6f4a; transform: translateY(-1px); }
+
+  /* ── FOOTER ── */
+  footer {
+    background: #070707;
+    padding: 70px 60px 40px;
+    border-top: 1px solid rgba(253,250,245,0.06);
+  }
+
+  .footer-top {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 60px;
+    margin-bottom: 60px;
+  }
+
+  .footer-brand .nav-logo { font-size: 24px; display: block; margin-bottom: 16px; }
+
+  .footer-desc {
+    font-size: 13px;
+    color: rgba(253,250,245,0.35);
+    line-height: 1.8;
+    max-width: 260px;
+  }
+
+  .footer-col h4 {
+    font-size: 10px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: rgba(253,250,245,0.3);
+    margin-bottom: 20px;
+  }
+
+  .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+  .footer-col ul a {
+    font-size: 13px;
+    color: rgba(253,250,245,0.45);
+    text-decoration: none;
+    transition: color 0.3s;
+  }
+  .footer-col ul a:hover { color: var(--warm); }
+
+  .footer-bottom {
+    border-top: 1px solid rgba(253,250,245,0.06);
+    padding-top: 30px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+
+  .footer-copy {
+    font-size: 12px;
+    color: rgba(253,250,245,0.2);
+  }
+
+  .footer-socials { display: flex; gap: 16px; }
+  .footer-socials a {
+    width: 36px; height: 36px;
+    border: 1px solid rgba(253,250,245,0.12);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px;
+    color: rgba(253,250,245,0.35);
+    text-decoration: none;
+    transition: all 0.3s;
+  }
+  .footer-socials a:hover { border-color: var(--warm); color: var(--warm); }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 900px) {
+    nav { padding: 24px 28px; }
+    .nav-links { display: none; }
+    #hero { padding: 0 28px 60px; }
+    section { padding: 80px 28px; }
+    #stats { grid-template-columns: repeat(2, 1fr); padding: 50px 28px; }
+    .services-grid { grid-template-columns: 1fr; }
+    .services-header { flex-direction: column; align-items: flex-start; gap: 20px; }
+    #about { grid-template-columns: 1fr; gap: 50px; }
+    .about-photo { height: 320px; }
+    .gallery-grid { grid-template-columns: repeat(2, 1fr); grid-template-rows: auto; }
+    .gallery-item { grid-column: span 1 !important; grid-row: span 1 !important; height: 200px; }
+    .testimonials-grid { grid-template-columns: 1fr; }
+    #testimonials { padding: 80px 28px; }
+    #contact { grid-template-columns: 1fr; gap: 50px; }
+    .form-row { grid-template-columns: 1fr; }
+    .footer-top { grid-template-columns: 1fr 1fr; gap: 40px; }
+    footer { padding: 50px 28px 30px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="navbar">
+  <a href="#hero" class="nav-logo">Lumina <span>Studio</span></a>
+  <ul class="nav-links">
+    <li><a href="#services">Services</a></li>
+    <li><a href="#about">About</a></li>
+    <li><a href="#gallery">Gallery</a></li>
+    <li><a href="#testimonials">Reviews</a></li>
+    <li><a href="#contact" class="nav-cta">Book Now</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-photos">
+    <div class="ph"><span class="ph-label">portraits</span></div>
+    <div class="ph"><span class="ph-label">weddings</span></div>
+    <div class="ph"><span class="ph-label">editorial</span></div>
+    <div class="ph"><span class="ph-label">events</span></div>
+    <div class="ph"><span class="ph-label">fashion</span></div>
+    <div class="ph"><span class="ph-label">corporate</span></div>
+  </div>
+  <div class="hero-scroll">Scroll</div>
+  <p class="hero-tag">Lagos, Nigeria · Est. 2018</p>
+  <h1 class="hero-title">Where light<br>tells your <em>story</em></h1>
+  <p class="hero-sub">Professional photography that captures the essence of your most important moments — with artistry, intention, and soul.</p>
+  <div class="hero-actions">
+    <a href="#contact" class="btn-primary">Book a Session</a>
+    <a href="#gallery" class="btn-ghost">View Portfolio</a>
+  </div>
+</section>
+
+<!-- STATS -->
+<div id="stats">
+  <div>
+    <div class="stat-num">500+</div>
+    <div class="stat-label">Sessions Completed</div>
+  </div>
+  <div>
+    <div class="stat-num">98%</div>
+    <div class="stat-label">Client Satisfaction</div>
+  </div>
+  <div>
+    <div class="stat-num">7</div>
+    <div class="stat-label">Years of Experience</div>
+  </div>
+  <div>
+    <div class="stat-num">12</div>
+    <div class="stat-label">Awards Won</div>
+  </div>
+</div>
+
+<!-- SERVICES -->
+<section id="services">
+  <div class="services-header">
+    <div>
+      <p class="section-tag">What We Offer</p>
+      <h2 class="section-title">Our <em>Services</em></h2>
+    </div>
+  </div>
+  <div class="services-grid">
+    <div class="service-card">
+      <div class="service-num">01</div>
+      <svg class="service-icon" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="22" cy="22" r="8" stroke="#c9a96e" stroke-width="1.2"/>
+        <rect x="6" y="12" width="32" height="22" rx="3" stroke="#c9a96e" stroke-width="1.2"/>
+        <path d="M16 12V10a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v2" stroke="#c9a96e" stroke-width="1.2"/>
+        <circle cx="34" cy="17" r="2" fill="#c9a96e" opacity="0.5"/>
+      </svg>
+      <h3 class="service-name">Portrait Sessions</h3>
+      <p class="service-desc">Individual and family portraits that reveal personality. Shot on location or in-studio with professional lighting.</p>
+      <div class="service-price">From ₦80,000</div>
+    </div>
+    <div class="service-card">
+      <div class="service-num">02</div>
+      <svg class="service-icon" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M8 30 L22 10 L36 30" stroke="#c9a96e" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M14 22 L22 10 L30 22" stroke="#c9a96e" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.4"/>
+        <circle cx="22" cy="36" r="3" stroke="#c9a96e" stroke-width="1.2"/>
+      </svg>
+      <h3 class="service-name">Wedding Photography</h3>
+      <p class="service-desc">Full-day coverage of your special day. From the morning prep to the final dance — every moment preserved beautifully.</p>
+      <div class="service-price">From ₦350,000</div>
+    </div>
+    <div class="service-card">
+      <div class="service-num">03</div>
+      <svg class="service-icon" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="8" y="8" width="28" height="20" rx="2" stroke="#c9a96e" stroke-width="1.2"/>
+        <path d="M14 36 h16 M22 28 v8" stroke="#c9a96e" stroke-width="1.2" stroke-linecap="round"/>
+        <path d="M14 15 h6 M14 19 h10" stroke="#c9a96e" stroke-width="0.8" stroke-linecap="round" opacity="0.5"/>
+      </svg>
+      <h3 class="service-name">Corporate & Brand</h3>
+      <p class="service-desc">Headshots, brand campaigns, product photography, and event coverage tailored for businesses of all sizes.</p>
+      <div class="service-price">From ₦150,000</div>
+    </div>
+    <div class="service-card">
+      <div class="service-num">04</div>
+      <svg class="service-icon" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M22 6 C12 6, 6 14, 6 22 C6 30, 12 38, 22 38 C32 38, 38 30, 38 22 C38 14, 32 6, 22 6Z" stroke="#c9a96e" stroke-width="1.2"/>
+        <path d="M14 22 h16 M22 14 v16" stroke="#c9a96e" stroke-width="0.9" stroke-linecap="round" opacity="0.4"/>
+        <circle cx="22" cy="22" r="3" fill="#c9a96e" opacity="0.6"/>
+      </svg>
+      <h3 class="service-name">Editorial & Fashion</h3>
+      <p class="service-desc">High-fashion editorial shoots for magazines, designers, and modelling portfolios. Creative direction included.</p>
+      <div class="service-price">From ₦200,000</div>
+    </div>
+    <div class="service-card">
+      <div class="service-num">05</div>
+      <svg class="service-icon" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M10 34 L10 20 L22 10 L34 20 L34 34" stroke="#c9a96e" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="17" y="24" width="10" height="10" rx="1" stroke="#c9a96e" stroke-width="1"/>
+      </svg>
+      <h3 class="service-name">Events & Occasions</h3>
+      <p class="service-desc">Birthday parties, graduations, naming ceremonies, and all your milestone moments captured with care.</p>
+      <div class="service-price">From ₦120,000</div>
+    </div>
+    <div class="service-card">
+      <div class="service-num">06</div>
+      <svg class="service-icon" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="8" y="14" width="20" height="18" rx="2" stroke="#c9a96e" stroke-width="1.2"/>
+        <path d="M28 19 L38 14 L38 32 L28 28" stroke="#c9a96e" stroke-width="1.2" stroke-linejoin="round"/>
+      </svg>
+      <h3 class="service-name">Videography</h3>
+      <p class="service-desc">Cinematic video production for weddings, brands, and events. Delivered in stunning 4K with colour grading.</p>
+      <div class="service-price">From ₦250,000</div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="about-photo">
+    <div class="about-photo-main"></div>
+    <div class="about-photo-accent">
+      <div class="about-photo-accent-inner">
+        <strong>7+</strong>
+        Years of Visual<br>Storytelling
+      </div>
+    </div>
+  </div>
+  <div class="about-content">
+    <p class="section-tag">Our Story</p>
+    <h2 class="section-title">Photography is<br>seeing the <em>invisible</em></h2>
+    <div class="about-body">
+      <p>Lumina Studio was founded in Lagos in 2018 with one belief: that every person, every brand, and every moment deserves to be captured with beauty and intention.</p>
+      <p>We are a team of passionate visual storytellers who bring technical expertise together with genuine creative artistry. From intimate portraits to large-scale brand campaigns, we approach each project as a unique story waiting to be told.</p>
+      <p>Our studio is equipped with state-of-the-art lighting and backdrop systems, while our location work takes us across Lagos and beyond — wherever your story unfolds.</p>
+    </div>
+    <div class="about-signature">
+      <div class="about-avatar"></div>
+      <div>
+        <span class="about-sig-name">Adaeze Okonkwo</span>
+        <span class="about-sig-role">Lead Photographer & Founder</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- GALLERY -->
+<section id="gallery">
+  <div class="gallery-header">
+    <div>
+      <p class="section-tag">Our Work</p>
+      <h2 class="section-title">Selected <em>Portfolio</em></h2>
+    </div>
+    <div class="gallery-filter">
+      <button class="filter-btn active">All</button>
+      <button class="filter-btn">Portraits</button>
+      <button class="filter-btn">Weddings</button>
+      <button class="filter-btn">Editorial</button>
+    </div>
+  </div>
+  <div class="gallery-grid">
+    <div class="gallery-item">
+      <div class="gallery-photo gallery-photo-1"></div>
+      <div class="gallery-overlay"><span class="gallery-label">Bridal Portraits · 2024</span></div>
+    </div>
+    <div class="gallery-item">
+      <div class="gallery-photo gallery-photo-2"></div>
+      <div class="gallery-overlay"><span class="gallery-label">Corporate Headshots · 2024</span></div>
+    </div>
+    <div class="gallery-item">
+      <div class="gallery-photo gallery-photo-3"></div>
+      <div class="gallery-overlay"><span class="gallery-label">Fashion Editorial · 2024</span></div>
+    </div>
+    <div class="gallery-item">
+      <div class="gallery-photo gallery-photo-4"></div>
+      <div class="gallery-overlay"><span class="gallery-label">Wedding Day · 2023</span></div>
+    </div>
+    <div class="gallery-item">
+      <div class="gallery-photo gallery-photo-5"></div>
+      <div class="gallery-overlay"><span class="gallery-label">Family Portraits · 2024</span></div>
+    </div>
+    <div class="gallery-item">
+      <div class="gallery-photo gallery-photo-6"></div>
+      <div class="gallery-overlay"><span class="gallery-label">Brand Campaign · 2024</span></div>
+    </div>
+    <div class="gallery-item">
+      <div class="gallery-photo gallery-photo-7"></div>
+      <div class="gallery-overlay"><span class="gallery-label">Event Coverage · 2023</span></div>
+    </div>
+    <div class="gallery-item">
+      <div class="gallery-photo gallery-photo-8"></div>
+      <div class="gallery-overlay"><span class="gallery-label">Graduation · 2024</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section id="testimonials">
+  <p class="section-tag">Client Love</p>
+  <h2 class="section-title">What our clients <em>say</em></h2>
+  <div class="testimonials-grid">
+    <div class="testimonial-card">
+      <div class="testimonial-stars">
+        <div class="star"></div><div class="star"></div><div class="star"></div><div class="star"></div><div class="star"></div>
+      </div>
+      <p class="testimonial-text">"Lumina captured our wedding in a way that still brings tears to our eyes. Every single photo tells a story. We couldn't have asked for better."</p>
+      <div class="testimonial-author">
+        <div class="t-avatar"></div>
+        <div>
+          <span class="t-name">Chidinma & Emeka</span>
+          <span class="t-meta">Wedding · Lagos</span>
+        </div>
+      </div>
+    </div>
+    <div class="testimonial-card">
+      <div class="testimonial-stars">
+        <div class="star"></div><div class="star"></div><div class="star"></div><div class="star"></div><div class="star"></div>
+      </div>
+      <p class="testimonial-text">"For our brand rebrand we needed photos that communicated elegance. The Lumina team absolutely nailed it — our engagement on social media doubled."</p>
+      <div class="testimonial-author">
+        <div class="t-avatar"></div>
+        <div>
+          <span class="t-name">Tunde Fashola</span>
+          <span class="t-meta">CEO, Fashola Interiors</span>
+        </div>
+      </div>
+    </div>
+    <div class="testimonial-card">
+      <div class="testimonial-stars">
+        <div class="star"></div><div class="star"></div><div class="star"></div><div class="star"></div><div class="star"></div>
+      </div>
+      <p class="testimonial-text">"My portfolio shoot was an incredible experience. Professional, creative, and the results were better than I ever imagined. Highly recommend."</p>
+      <div class="testimonial-author">
+        <div class="t-avatar"></div>
+        <div>
+          <span class="t-name">Aisha Bello</span>
+          <span class="t-meta">Model · Abuja</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="contact-info">
+    <p class="section-tag">Get In Touch</p>
+    <h2 class="section-title">Let's create<br>something <em>beautiful</em></h2>
+    <p class="contact-body">We'd love to hear about your project. Fill in the form and we'll get back to you within 24 hours to discuss your vision.</p>
+    <div class="contact-details">
+      <div class="contact-item">
+        <div class="contact-icon">📍</div>
+        <div>
+          <span class="contact-item-label">Studio Location</span>
+          <span class="contact-item-value">14 Admiralty Way, Lekki Phase 1, Lagos</span>
+        </div>
+      </div>
+      <div class="contact-item">
+        <div class="contact-icon">📞</div>
+        <div>
+          <span class="contact-item-label">Phone</span>
+          <span class="contact-item-value">+234 801 234 5678</span>
+        </div>
+      </div>
+      <div class="contact-item">
+        <div class="contact-icon">✉️</div>
+        <div>
+          <span class="contact-item-label">Email</span>
+          <span class="contact-item-value">hello@luminastudio.ng</span>
+        </div>
+      </div>
+      <div class="contact-item">
+        <div class="contact-icon">🕐</div>
+        <div>
+          <span class="contact-item-label">Working Hours</span>
+          <span class="contact-item-value">Mon – Sat, 8am – 7pm</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div>
+    <form class="contact-form" onsubmit="handleSubmit(event)">
+      <div class="form-row">
+        <div class="form-group">
+          <label>First Name</label>
+          <input type="text" placeholder="Adaeze"/>
+        </div>
+        <div class="form-group">
+          <label>Last Name</label>
+          <input type="text" placeholder="Okafor"/>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Email Address</label>
+        <input type="email" placeholder="adaeze@example.com"/>
+      </div>
+      <div class="form-group">
+        <label>Phone Number</label>
+        <input type="tel" placeholder="+234 800 000 0000"/>
+      </div>
+      <div class="form-group">
+        <label>Service Interested In</label>
+        <select>
+          <option value="">Select a service</option>
+          <option>Portrait Sessions</option>
+          <option>Wedding Photography</option>
+          <option>Corporate & Brand</option>
+          <option>Editorial & Fashion</option>
+          <option>Events & Occasions</option>
+          <option>Videography</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Tell Us About Your Project</label>
+        <textarea placeholder="Describe your vision, date, location, and any specific requirements..."></textarea>
+      </div>
+      <button type="submit" class="form-submit">Send Message →</button>
+    </form>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-top">
+    <div class="footer-brand">
+      <a href="#hero" class="nav-logo">Lumina <span>Studio</span></a>
+      <p class="footer-desc">Professional photography studio based in Lagos, Nigeria. Capturing life's most beautiful moments since 2018.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Services</h4>
+      <ul>
+        <li><a href="#services">Portrait Sessions</a></li>
+        <li><a href="#services">Wedding Photography</a></li>
+        <li><a href="#services">Corporate & Brand</a></li>
+        <li><a href="#services">Videography</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Studio</h4>
+      <ul>
+        <li><a href="#about">Our Story</a></li>
+        <li><a href="#gallery">Portfolio</a></li>
+        <li><a href="#testimonials">Reviews</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Legal</h4>
+      <ul>
+        <li><a href="#">Privacy Policy</a></li>
+        <li><a href="#">Terms of Service</a></li>
+        <li><a href="#">Refund Policy</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span class="footer-copy">© 2025 Lumina Studio. All rights reserved.</span>
+    <div class="footer-socials">
+      <a href="#">in</a>
+      <a href="#">ig</a>
+      <a href="#">tw</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Navbar scroll
+  const navbar = document.getElementById('navbar');
+  window.addEventListener('scroll', () => {
+    navbar.classList.toggle('scrolled', window.scrollY > 60);
+  });
+
+  // Gallery filters
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    });
+  });
+
+  // Form submit
+  function handleSubmit(e) {
+    e.preventDefault();
+    const btn = e.target.querySelector('.form-submit');
+    btn.textContent = 'Message Sent ✓';
+    btn.style.background = '#4a7c59';
+    setTimeout(() => {
+      btn.textContent = 'Send Message →';
+      btn.style.background = '';
+      e.target.reset();
+    }, 3000);
+  }
+
+  // Fade-in on scroll
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.style.opacity = '1';
+        entry.target.style.transform = 'translateY(0)';
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.service-card, .testimonial-card, .gallery-item').forEach(el => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(20px)';
+    el.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+    observer.observe(el);
+  });
+</script>
+</body>
+</html>
